@@ -26,7 +26,7 @@ warnings.filterwarnings("ignore")
 # Rams x Eames: warm paper, near-black ink, one pair of team colors,
 # one highlight color (the average defensive line).
 THEME = {
-    "paper":    "#ECEBDE",     # background (cream)
+    "paper":    "#FFFCE9",     # background (cream)
     "ink":      "#1F1F1F",     # text, key marks
     "graphite": "#505468",     # secondary text
     "miss":     "#9E9C8A",     # missed passes: readable, but quiet
