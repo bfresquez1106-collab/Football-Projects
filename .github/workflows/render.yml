@@ -53,6 +53,27 @@ jobs:
                        subtitle="Champions League final, 27 May 2009",
                        save_as="../renders/barca_manutd.png")
           PY
+      - name: Render Impect sample
+        env:
+          MPLBACKEND: Agg
+        working-directory: match-report
+        run: |
+          B=https://raw.githubusercontent.com/ImpectAPI/open-data/main/data
+          M=122839
+          mkdir -p impect/events impect/events_kpis impect/lineups impect/matches impect/squads impect/players
+          for f in events/events_$M events_kpis/events_kpis_$M lineups/lineups_$M matches/matches_743 squads/squads_743 players/players_743; do
+            curl -sfL "$B/$f.json" -o "impect/$f.json"
+          done
+          python - <<'PY'
+          from match_report import match_report
+          match_report(122839, "Bayer 04 Leverkusen", "RasenBallsport Leipzig",
+                       source="impect", data_dir="impect",
+                       labels={"Bayer 04 Leverkusen": "Leverkusen",
+                               "RasenBallsport Leipzig": "RB Leipzig"},
+                       left_color="#B26864", right_color="#355070",
+                       subtitle="Bundesliga, 19 August 2023",
+                       save_as="../renders/leverkusen_leipzig.png")
+          PY
       - name: Commit render
         run: |
           git config user.name "render-bot"

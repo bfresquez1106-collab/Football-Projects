@@ -1,12 +1,18 @@
-"""One-page match report from StatsBomb open data.
+"""One-page match report from StatsBomb or Impect open data.
 
 Usage:
     from match_report import match_report
     match_report(18235, "Inter Milan", "Bayern Munich",
                  subtitle="Champions League final, 22 May 2010")
 
+    # Impect (Bundesliga 2023/24); team names as in impect_matches()
+    match_report(122839, "Bayer 04 Leverkusen", "RasenBallsport Leipzig",
+                 source="impect", data_dir="open-data/data",
+                 labels={"Bayer 04 Leverkusen": "Leverkusen",
+                         "RasenBallsport Leipzig": "RB Leipzig"})
+
 Needs xt16.npy (the xT grid) in the same folder as this file.
-Team names must match StatsBomb exactly (e.g. "Manchester United").
+Team names must match the data exactly (e.g. "Manchester United").
 Every color and the font live in THEME below: change them there.
 """
 import warnings
@@ -19,6 +25,7 @@ from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.lines import Line2D
 from mplsoccer import Pitch
 from statsbombpy import sb
+from impect_events import impect_events, impect_short_names
 
 warnings.filterwarnings("ignore")
 
@@ -473,12 +480,20 @@ def auto_short_names(match_id):
 
 
 def match_report(match_id, left, right, left_color=None, right_color=None,
-                 short_names=None, subtitle=None, save_as=None, xt_vmax=None):
+                 short_names=None, subtitle=None, save_as=None, xt_vmax=None,
+                 source="statsbomb", data_dir=None, labels=None):
     left_color = left_color or THEME["team_a"]
     right_color = right_color or THEME["team_b"]
 
-    events = sb.events(match_id=match_id)
-    short_names = {**auto_short_names(match_id), **KNOWN_NAMES, **(short_names or {})}
+    labels = labels or {}
+    if source == "impect":
+        events = impect_events(match_id, data_dir)
+        short_names = {**impect_short_names(match_id, data_dir), **(short_names or {})}
+        credit = "Data: Impect open data"
+    else:
+        events = sb.events(match_id=match_id)
+        short_names = {**auto_short_names(match_id), **KNOWN_NAMES, **(short_names or {})}
+        credit = "Data: StatsBomb open data"
 
     # some matches lack a column entirely (e.g. no carries): add it empty
     for c in ["pass_cross", "pass_type", "carry_end_location", "duel_type",
@@ -513,10 +528,11 @@ def match_report(match_id, left, right, left_color=None, right_color=None,
         ax_head.axis("off")
         ax_head.set_xlim(0, 1)
         ax_head.set_ylim(0, 1)
-        size = 24 if max(len(left), len(right)) <= 13 else 19
-        ax_head.text(0.0, 0.62, left, ha="left", va="center", fontsize=size,
+        left_name, right_name = labels.get(left, left), labels.get(right, right)
+        size = 24 if max(len(left_name), len(right_name)) <= 13 else 19
+        ax_head.text(0.0, 0.62, left_name, ha="left", va="center", fontsize=size,
                      fontweight="bold", color=left_color)
-        ax_head.text(1.0, 0.62, right, ha="right", va="center", fontsize=size,
+        ax_head.text(1.0, 0.62, right_name, ha="right", va="center", fontsize=size,
                      fontweight="bold", color=right_color)
         ax_head.text(0.5, 0.62, f"{goals(events, left)}\u2013{goals(events, right)}",
                      ha="center", va="center", fontsize=54, fontweight="bold", color=ink)
@@ -575,7 +591,7 @@ def match_report(match_id, left, right, left_color=None, right_color=None,
         ax_foot.text(0.0, 0.08,
                      "Pass and defensive maps attack left to right   \u00b7   "
                      "xT added = value of end zone minus start zone (completed passes "
-                     "and carries, positive gains only)   \u00b7   Data: StatsBomb open data",
+                     f"and carries, positive gains only)   \u00b7   {credit}",
                      ha="left", va="bottom", fontsize=10 * FS, color=graphite)
 
         fig.savefig(save_as or f"match_report_{match_id}.png", dpi=130,
