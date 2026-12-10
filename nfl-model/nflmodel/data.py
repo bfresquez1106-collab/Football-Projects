@@ -19,7 +19,10 @@ LOCAL = {"pbp": "pbp_{s}.csv.gz", "snaps": "snap_counts_{s}.csv", "injuries": "i
 
 def _get(url, dest):
     tmp = dest.with_suffix(dest.suffix + ".part")
-    subprocess.run(["curl", "-sSfL", "--retry", "4", "-o", str(tmp), url], check=True)
+    # GitHub release downloads sometimes return 504 for a few minutes; curl's default backoff
+    # (1+2+4+8 s) gives up too soon, so wait 20 s between tries, for up to 5 minutes per file.
+    subprocess.run(["curl", "-sSfL", "--retry", "12", "--retry-delay", "20", "--retry-max-time", "300",
+                    "-o", str(tmp), url], check=True)
     tmp.replace(dest)
 
 
