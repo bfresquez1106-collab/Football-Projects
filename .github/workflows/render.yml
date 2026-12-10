@@ -50,7 +50,7 @@ jobs:
                        save_as="../renders/inter_bayern.png")
           match_report(18236, "Barcelona", "Manchester United",
                        left_color="#235C53", right_color="#D1A044",
-                       subtitle="Champions League final, 27 May 2009",
+                       subtitle="Champions League final, 28 May 2011",
                        save_as="../renders/barca_manutd.png")
           PY
       - name: Render Impect sample

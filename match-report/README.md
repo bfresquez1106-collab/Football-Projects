@@ -19,10 +19,11 @@ A second match, the 2011 final (Barcelona 3-1 Manchester United), to show it wor
 
 | Panel | What it shows |
 |---|---|
-| Pass maps | Average position of each player, linked by how often they passed to each other. Substitutes are grey. |
+| Pass maps | Average position of each player, linked by how often they passed to each other. Substitutes are hollow. |
 | Stats table | Shots, xG, xG per shot, possession, field tilt, crosses, corners, fouls, PPDA |
 | Pass panels | Passes in the final third, into the final third, and to the box (completed in color, incomplete in grey) |
 | Shot map | Every shot sized by xG, goals labelled |
+| xG race | Cumulative xG by minute for both teams, goals marked with scorer and minute |
 | Defensive actions | Recoveries, clearances, interceptions, blocks and tackles, with the average defensive line and PPDA |
 | xT maps | Expected threat added by zone, using the same color scale for both teams |
 
@@ -33,7 +34,9 @@ A second match, the 2011 final (Barcelona 3-1 Manchester United), to show it wor
 3. Find a match: `sb.matches(competition_id=..., season_id=...)` lists match ids and the exact team names.
 4. Call `match_report(match_id, "Team A", "Team B")`.
 
-Team names must match StatsBomb exactly (for example "Manchester United"). Heatmap colors are available for "blue" and "red".
+Team names must match StatsBomb exactly (for example "Manchester United"). Pass `left_color` / `right_color` as any hex color; heatmaps and bars are derived from them.
+
+The Barlow and Barlow Condensed typefaces ship in `fonts/` (SIL Open Font License, see `fonts/OFL.txt`) and are registered automatically, so renders look the same on any machine. Every color is in `THEME` and every text style in `TYPE` at the top of `match_report.py`.
 
 ## Method notes
 
